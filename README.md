@@ -2,21 +2,65 @@
 
 Jhonaley Baileys is a TypeScript library for interacting with the WhatsApp Web API, branded by **Jhonaley Store** (jhonaleystore.id).
 
-> **Fork attribution:** this is a fork of [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys). All credit for the original library goes to its authors; this fork only adds Jhonaley branding and a console credit line. Licensed under MIT (see `LICENSE`).
+> **Fork attribution:** this is a fork of [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys). All credit for the original library goes to its authors; this fork only restructures it into a single package and adds Jhonaley branding plus a console credit line. Licensed under MIT (see `LICENSE`).
 
 ## Install
 
-Use it straight from GitHub as a dependency in your `package.json`:
+Install straight from GitHub as a dependency — no npm publish needed:
+
+```bash
+npm install "github:danangvalentp/jhonaley-baileys"
+```
+
+Or add it to your `package.json` (keep the `@whiskeysockets/baileys` name so existing code and imports keep working):
 
 ```json
 {
   "dependencies": {
-    "jhonaley-baileys": "github:danangvalentp/jhonaley-baileys"
+    "@whiskeysockets/baileys": "github:danangvalentp/jhonaley-baileys"
   }
 }
 ```
 
-Or install from a clone of this repo (see `packages/baileys/`).
+Installing builds the library automatically (`prepare` runs `npm run build`, producing `lib/`). Requires **Node.js ≥ 20**.
+
+## Quick start
+
+```js
+const { default: makeWASocket, useMultiFileAuthState } = require('@whiskeysockets/baileys')
+
+async function start() {
+  const { state, saveCreds } = await useMultiFileAuthState('baileys_auth_info')
+  const sock = makeWASocket({ auth: state })
+  sock.ev.on('creds.update', saveCreds)
+
+  // Pairing code (custom code must be exactly 8 characters)
+  const code = await sock.requestPairingCode('6281234567890', 'JHONALEY')
+  console.log('Pairing code:', code)
+
+  sock.ev.on('connection.update', ({ connection }) => {
+    if (connection === 'open') console.log('Connected!')
+  })
+}
+
+start()
+```
+
+ESM import works the same way:
+
+```js
+import makeWASocket, { useMultiFileAuthState } from '@whiskeysockets/baileys'
+```
+
+Send a message once connected:
+
+```js
+await sock.sendMessage('6281234567890@s.whatsapp.net', { text: 'Halo dari Jhonaley Baileys!' })
+```
+
+See `Example/example.ts` for the full reference implementation (QR login, pairing code, message handling).
+
+## Console credit
 
 When the library loads, the console shows:
 
@@ -25,51 +69,22 @@ baileys by jhonaleystore.id
 Beli panel legal murah di @upgradeuser_bot jaminan anti mokad
 ```
 
-This repository hosts four npm packages developed together:
-
-| Package | Path | Description |
-|---|---|---|
-| [`baileys`](./packages/baileys) | `packages/baileys/` | The TypeScript WhatsApp Web library. Published to npm as `baileys` (and mirrored as `@whiskeysockets/baileys`). |
-| [`@whiskeysockets/baileys-core`](./packages/core) | `packages/core/` | The Rust → WebAssembly core used by `baileys`: binary protocol, Noise, Signal, app-state and message secret crypto. Published to npm as `@whiskeysockets/baileys-core`. |
-| [`protococktail`](./packages/proto) | `packages/proto/` | WhatsApp protobuf schema and generated bindings used by `baileys`, versioned `1.<WA Web revision>.<patch>`. Published to npm as `protococktail`. |
-| [`libsignal`](./packages/libsignal) | `packages/libsignal/` | Signal sessions and sender keys over a small store interface, built on the core. Successor of libsignal-node 6.x; keeps its session storage format. Published to npm as `libsignal`. |
-
-If you want to **use Baileys**, install it from npm. You don't need to clone this repo.
-
-If you want to **contribute**, read [`AGENTS.md`](./AGENTS.md). It covers setup, code style, commits, what not to touch, and how the bridge's prebuilt artifact is fetched at install time so contributors don't need a Rust toolchain.
-
-## Quick start (contributors)
+## Develop
 
 ```bash
-corepack enable
-pnpm install                    # postinstall fetches the pinned prebuilt core from npm
-pnpm build                      # builds libsignal, then the baileys library
-pnpm test                       # 403 unit + integration tests
-pnpm lint                       # tsc + eslint
+npm install     # installs dependencies and builds lib/
+npm run build   # tsc build into lib/
+npm test        # unit + integration tests
+npm run lint    # tsc + eslint
 ```
-
-To work on the Rust crate (needs `cargo`, `wasm-pack`, `wasm-opt`, `bun`):
-
-```bash
-BAILEYS_CORE_SKIP_PREBUILT=1 pnpm install
-pnpm build:core
-```
-
-## Releasing
-
-- **baileys** — tag `v<version>` (the `publish-release` workflow runs `npm publish` from `packages/baileys/`).
-- **protococktail** — tag `protococktail@<version>` (the `proto-release` workflow runs `buf breaking`, the Baileys tests and the API gate before publishing). Release it before a baileys version that needs it.
-- **@whiskeysockets/baileys-core** — tag `baileys-core@<version>` (the `core-release` workflow rebuilds the WASM, publishes to npm with provenance, and opens a PR refreshing `dist.sha256`). Release the core before a baileys version that needs it.
-- **libsignal**: tag `libsignal@<version>` (the `libsignal-release` workflow tests and publishes `packages/libsignal/` with provenance). Release it after the core it depends on and before a baileys version that needs it.
 
 ## Layout
 
 ```
-packages/
-  baileys/                  # the npm `baileys` library (src/, WAProto/, Example/, …)
-  core/                     # @whiskeysockets/baileys-core: the Rust crate + TS loader for its WASM
-  proto/                    # protococktail: WAProto.proto, generated bindings, extraction scripts
-  libsignal/                # libsignal: Signal sessions and sender keys on the core
-docs/                       # design notes & investigation write-ups
-.github/workflows/          # CI: build, test, e2e, lint, core-build, core-release, …
+src/            # library source (Socket, Signal, Types, Utils, WABinary, WAUSync, …)
+WAProto/        # compatibility entry point for legacy protobuf imports
+Example/        # reference implementation
+scripts/        # per-package automation (version bumps, API gate, …)
 ```
+
+> **Note:** this repo used to be a pnpm monorepo. The legacy monorepo files (`packages/`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `patches/`) are still in the repository as dead weight and are not used by the single-package build. They are kept only for reference; the library now lives entirely at the repo root.
