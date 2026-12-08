@@ -1,7 +1,7 @@
 {
   "name": "jhonaley-baileys",
   "type": "module",
-  "version": "7.1.3",
+  "version": "7.1.4",
   "description": "Jhonaley Baileys \u2014 a TypeScript library for interacting with WhatsApp Web (fork of WhiskeySockets/Baileys)",
   "keywords": [
     "whatsapp",
