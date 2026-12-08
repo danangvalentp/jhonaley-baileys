@@ -162,15 +162,28 @@ export const extractImageThumb = async (bufferOrFilePath: Readable | Buffer | st
 				height: dimensions.height
 			}
 		}
-	} else if ('jimp' in lib && typeof lib.jimp?.Jimp === 'function') {
-		const jimp = await (lib.jimp.Jimp as any).read(bufferOrFilePath)
-		const dimensions = {
-			width: jimp.width,
-			height: jimp.height
+	} else if ('jimp' in lib) {
+		// jimp 1.x mengekspor class Jimp bernama, jimp 0.16 hanya default export
+		const jimpNs = lib.jimp as any
+		const JimpClass = jimpNs?.Jimp ?? jimpNs?.default ?? jimpNs
+		if (typeof JimpClass?.read !== 'function') {
+			throw new Boom('No image processing library available')
 		}
-		const buffer = await jimp
-			.resize({ w: width, mode: lib.jimp.ResizeStrategy.BILINEAR })
-			.getBuffer('image/jpeg', { quality: 50 })
+		const jimp = await JimpClass.read(bufferOrFilePath)
+		const dimensions = {
+			width: jimp.width ?? jimp.bitmap?.width,
+			height: jimp.height ?? jimp.bitmap?.height
+		}
+		let buffer: Buffer
+		if (jimpNs?.ResizeStrategy) {
+			// jimp 1.x: resize({ w, mode }) + getBuffer(mime, { quality })
+			buffer = await jimp
+				.resize({ w: width, mode: jimpNs.ResizeStrategy.BILINEAR })
+				.getBuffer('image/jpeg', { quality: 50 })
+		} else {
+			// jimp 0.16: resize(w, AUTO) + quality() + getBufferAsync(mime)
+			buffer = await jimp.resize(width, JimpClass.AUTO).quality(50).getBufferAsync(JimpClass.MIME_JPEG)
+		}
 		return {
 			buffer,
 			original: dimensions
