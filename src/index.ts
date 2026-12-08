@@ -1,6 +1,21 @@
 // Jhonaley credit — printed once when the library is loaded
-console.log('\x1b[36mbaileys by jhonaleystore.id\x1b[0m')
-console.log('\x1b[33mBeli panel legal murah di @upgradeuser_bot jaminan anti mokad\x1b[0m')
+const logo = [
+	'\x1b[1;96m█████ █   █  ███  █   █  ███  █     █████ █   █\x1b[0m',
+	'\x1b[1;92m    █ █   █ █   █ ██  █ █   █ █     █     █   █\x1b[0m',
+	'\x1b[1;93m    █ █████ █   █ █ █ █ █████ █     ████   ███\x1b[0m',
+	'\x1b[1;95m█   █ █   █ █   █ █  ██ █   █ █     █       █\x1b[0m',
+	'\x1b[1;91m ███  █   █  ███  █   █ █   █ █████ █████   █\x1b[0m',
+	'\x1b[1;96m          ████ █████  ███  ████  █████\x1b[0m',
+	'\x1b[1;92m         █       █   █   █ █   █ █\x1b[0m',
+	'\x1b[1;93m          ███    █   █   █ ████  ████\x1b[0m',
+	'\x1b[1;95m             █   █   █   █ █  █  █\x1b[0m',
+	'\x1b[1;91m         ████    █    ███  █   █ █████\x1b[0m'
+]
+for (const line of logo) {
+	console.log(line)
+}
+console.log('\x1b[1;96mbaileys by jhonaleystore.id\x1b[0m')
+console.log('\x1b[1;93mBeli panel legal murah di @upgradeuser_bot jaminan anti mokad\x1b[0m')
 
 import makeWASocket from './Socket/index'
 
