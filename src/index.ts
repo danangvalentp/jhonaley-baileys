@@ -1,21 +1,17 @@
 // Jhonaley credit — printed once when the library is loaded
 const logo = [
-	'\x1b[1;96m█████ █   █  ███  █   █  ███  █     █████ █   █\x1b[0m',
-	'\x1b[1;92m    █ █   █ █   █ ██  █ █   █ █     █     █   █\x1b[0m',
-	'\x1b[1;93m    █ █████ █   █ █ █ █ █████ █     ████   ███\x1b[0m',
-	'\x1b[1;95m█   █ █   █ █   █ █  ██ █   █ █     █       █\x1b[0m',
-	'\x1b[1;91m ███  █   █  ███  █   █ █   █ █████ █████   █\x1b[0m',
-	'\x1b[1;96m          ████ █████  ███  ████  █████\x1b[0m',
-	'\x1b[1;92m         █       █   █   █ █   █ █\x1b[0m',
-	'\x1b[1;93m          ███    █   █   █ ████  ████\x1b[0m',
-	'\x1b[1;95m             █   █   █   █ █  █  █\x1b[0m',
-	'\x1b[1;91m         ████    █    ███  █   █ █████\x1b[0m'
+	'\x1b[1m\x1b[38;2;0;255;255m ┏┓╻ ╻┏━┓┏┓╻┏━┓╻  ┏━╸╻ ╻\x1b[0m',
+	'\x1b[1m\x1b[38;2;0;255;0m  ┃┣━┫┃ ┃┃┗┫┣━┫┃  ┣╸ ┗┳┛\x1b[0m',
+	'\x1b[1m\x1b[38;2;255;255;0m┗━┛╹ ╹┗━┛╹ ╹╹ ╹┗━╸┗━╸ ╹\x1b[0m',
+	'\x1b[1m\x1b[38;2;255;0;255m    ┏━┓╺┳╸┏━┓┏━┓┏━╸\x1b[0m',
+	'\x1b[1m\x1b[38;2;255;0;0m     ┗━┓ ┃ ┃ ┃┣┳┛┣╸\x1b[0m',
+	'\x1b[1m\x1b[38;2;0;255;255m    ┗━┛ ╹ ┗━┛╹┗╸┗━╸\x1b[0m',
 ]
 for (const line of logo) {
 	console.log(line)
 }
-console.log('\x1b[1;96mbaileys by jhonaleystore.id\x1b[0m')
-console.log('\x1b[1;93mBeli panel legal murah di @upgradeuser_bot jaminan anti mokad\x1b[0m')
+console.log('\x1b[1;48;2;0;255;255m\x1b[30m baileys by jhonaleystore.id \x1b[0m')
+console.log('\x1b[1;48;2;255;255;0m\x1b[30m Beli panel legal murah di @upgradeuser_bot jaminan anti mokad \x1b[0m')
 
 import makeWASocket from './Socket/index'
 
